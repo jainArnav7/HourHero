@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HourHero — Your Student Volunteer Companion</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --primary: #1ABC9C;
+    --primary-dark: #16a085;
+    --secondary: #2C3E50;
+    --accent: #F39C12;
+    --accent-dark: #d68910;
+    --bg: #F4F4F4;
+    --white: #ffffff;
+    --gray-light: #ecf0f1;
+    --gray-mid: #bdc3c7;
+    --text-body: #555e6b;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Roboto', sans-serif; background: var(--bg); color: var(--secondary); overflow-x: hidden; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 6%;
+    background: rgba(255,255,255,0.92); backdrop-filter: blur(12px);
+    box-shadow: 0 2px 20px rgba(0,0,0,0.06); transition: box-shadow 0.3s;
+  }
+  .nav-logo { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.5rem; color: var(--secondary); text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .nav-logo span { color: var(--primary); }
+  .nav-logo .logo-icon { width: 36px; height: 36px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; }
+  .nav-links { display: flex; gap: 26px; list-style: none; }
+  .nav-links a { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.87rem; color: var(--secondary); text-decoration: none; letter-spacing: 0.03em; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--primary); }
+  .nav-cta { background: var(--accent); color: var(--white) !important; padding: 10px 20px; border-radius: 50px; transition: background 0.2s, transform 0.15s !important; box-shadow: 0 4px 12px rgba(243,156,18,0.3); }
+  .nav-cta:hover { background: var(--accent-dark) !important; transform: translateY(-1px); color: var(--white) !important; }
+  .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+  .hamburger span { display: block; width: 26px; height: 3px; background: var(--secondary); border-radius: 3px; }
+
+  /* HERO */
+  #hero { min-height: 100vh; padding: 130px 6% 80px; display: flex; align-items: center; position: relative; overflow: hidden; background: linear-gradient(135deg, #e8faf5 0%, #fef9ee 50%, #f4f4f4 100%); }
+  #hero::before { content: ''; position: absolute; top: -200px; right: -200px; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(26,188,156,0.12) 0%, transparent 70%); pointer-events: none; }
+  #hero::after { content: ''; position: absolute; bottom: -150px; left: -100px; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle, rgba(243,156,18,0.08) 0%, transparent 70%); pointer-events: none; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%; }
+  .hero-badge { display: inline-flex; align-items: center; gap: 8px; background: rgba(26,188,156,0.12); border: 1px solid rgba(26,188,156,0.3); color: var(--primary-dark); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 16px; border-radius: 50px; margin-bottom: 24px; animation: fadeUp 0.6s ease both; }
+  .hero-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.3); } }
+  .hero-text h1 { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(2.4rem, 4.5vw, 3.8rem); line-height: 1.1; color: var(--secondary); margin-bottom: 22px; animation: fadeUp 0.6s 0.1s ease both; }
+  .hero-text h1 .highlight { color: var(--primary); position: relative; display: inline-block; }
+  .hero-text h1 .highlight::after { content: ''; position: absolute; bottom: 2px; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary), var(--accent)); border-radius: 2px; transform: scaleX(0); transform-origin: left; animation: underlineGrow 0.8s 0.7s ease forwards; }
+  @keyframes underlineGrow { to { transform: scaleX(1); } }
+  .hero-text p { font-size: 1.15rem; line-height: 1.7; color: var(--text-body); max-width: 520px; margin-bottom: 36px; animation: fadeUp 0.6s 0.2s ease both; }
+  .hero-actions { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.6s 0.3s ease both; }
+  .btn-primary { background: linear-gradient(135deg, var(--accent), #e67e22); color: var(--white); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1rem; padding: 15px 36px; border-radius: 50px; border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(243,156,18,0.4); transition: transform 0.2s, box-shadow 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 12px 30px rgba(243,156,18,0.5); }
+  .btn-secondary { background: transparent; color: var(--secondary); font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 1rem; padding: 15px 30px; border-radius: 50px; border: 2px solid var(--gray-mid); cursor: pointer; transition: border-color 0.2s, color 0.2s, transform 0.2s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+  .btn-secondary:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+  .hero-stats { display: flex; gap: 32px; margin-top: 40px; animation: fadeUp 0.6s 0.4s ease both; }
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat strong { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.6rem; color: var(--secondary); }
+  .stat span { font-size: 0.82rem; color: var(--text-body); }
+
+  /* PHONE MOCKUP */
+  .hero-visual { display: flex; justify-content: center; align-items: center; animation: fadeUp 0.6s 0.3s ease both; }
+  .phone-mockup { width: 280px; background: var(--secondary); border-radius: 40px; padding: 14px; box-shadow: 0 30px 80px rgba(44,62,80,0.3), 0 0 0 1px rgba(255,255,255,0.1); transform: rotate(-3deg); transition: transform 0.4s ease; position: relative; }
+  .phone-mockup:hover { transform: rotate(0deg) scale(1.02); }
+  .phone-notch { width: 80px; height: 22px; background: var(--secondary); border-radius: 0 0 14px 14px; margin: 0 auto 10px; }
+  .phone-screen { background: var(--bg); border-radius: 30px; overflow: hidden; padding: 20px 16px; }
+  .app-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .app-header-title { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 0.9rem; color: var(--secondary); }
+  .app-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent)); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; }
+  .hours-card { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 16px; padding: 18px; margin-bottom: 14px; color: white; }
+  .hours-card .label { font-size: 0.7rem; opacity: 0.8; margin-bottom: 4px; font-weight: 500; }
+  .hours-card .big-number { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 2.2rem; line-height: 1; margin-bottom: 4px; }
+  .hours-card .sub { font-size: 0.7rem; opacity: 0.7; }
+  .progress-bar-wrap { background: rgba(255,255,255,0.25); border-radius: 4px; height: 6px; margin-top: 12px; }
+  .progress-bar-fill { height: 6px; border-radius: 4px; background: white; width: 68%; animation: progressAnim 1.5s 1s ease both; }
+  @keyframes progressAnim { from { width: 0; } to { width: 68%; } }
+  .mini-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .mini-card { background: white; border-radius: 12px; padding: 12px 10px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .mini-card .icon { font-size: 1.2rem; margin-bottom: 4px; }
+  .mini-card .val { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1rem; color: var(--secondary); }
+  .mini-card .lbl { font-size: 0.6rem; color: var(--text-body); }
+  .app-gig { background: white; border-radius: 12px; padding: 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+  .gig-icon { width: 36px; height: 36px; border-radius: 10px; background: rgba(26,188,156,0.12); display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .gig-info .gig-title { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.72rem; color: var(--secondary); }
+  .gig-info .gig-sub { font-size: 0.62rem; color: var(--text-body); }
+  .gig-badge { background: rgba(243,156,18,0.15); color: var(--accent-dark); font-size: 0.6rem; font-weight: 700; padding: 3px 8px; border-radius: 20px; font-family: 'Montserrat', sans-serif; }
+  .float-badge { position: absolute; top: -20px; right: -30px; background: white; border-radius: 16px; padding: 10px 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; font-weight: 700; color: var(--secondary); transform: rotate(5deg); animation: floatBob 3s ease-in-out infinite; }
+  @keyframes floatBob { 0%, 100% { transform: rotate(5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-8px); } }
+  .float-badge-bottom { position: absolute; bottom: -15px; left: -25px; background: var(--accent); border-radius: 16px; padding: 10px 16px; box-shadow: 0 10px 30px rgba(243,156,18,0.4); display: flex; align-items: center; gap: 8px; font-size: 0.8rem; font-family: 'Montserrat', sans-serif; font-weight: 700; color: white; transform: rotate(-4deg); animation: floatBob2 3.5s ease-in-out infinite; }
+  @keyframes floatBob2 { 0%, 100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(-4deg) translateY(-6px); } }
+
+  /* SHARED */
+  section { padding: 96px 6%; }
+  .section-label { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+  .section-title { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: clamp(1.8rem, 3vw, 2.8rem); color: var(--secondary); line-height: 1.15; margin-bottom: 16px; }
+  .section-sub { font-size: 1.05rem; color: var(--text-body); line-height: 1.7; max-width: 560px; }
+  .section-header { margin-bottom: 56px; }
+
+  /* FEATURES */
+  #features { background: var(--white); }
+  .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; max-width: 1200px; margin: 0 auto; }
+  .feature-card { background: var(--bg); border-radius: 20px; padding: 32px 24px; border: 1px solid transparent; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; cursor: default; }
+  .feature-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 20px 50px rgba(26,188,156,0.15); }
+  .feature-card.coming-soon { opacity: 0.75; }
+  .feature-card.coming-soon:hover { opacity: 1; }
+  .feature-icon-wrap { width: 58px; height: 58px; border-radius: 16px; background: rgba(26,188,156,0.12); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-bottom: 20px; }
+  .feature-card h3 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--secondary); margin-bottom: 10px; }
+  .feature-card p { font-size: 0.9rem; color: var(--text-body); line-height: 1.65; }
+  .coming-tag { display: inline-block; background: rgba(243,156,18,0.12); color: var(--accent-dark); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; margin-top: 12px; }
+
+  /* IMPACT STATS */
+  #impact { background: linear-gradient(135deg, var(--secondary) 0%, #1a252f 100%); color: white; text-align: center; }
+  #impact .section-label { color: var(--primary); }
+  #impact .section-title { color: white; margin: 0 auto 12px; }
+  #impact .section-sub { color: rgba(255,255,255,0.65); margin: 0 auto 56px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; max-width: 880px; margin: 0 auto; }
+  .impact-stat-card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 36px 20px; transition: transform 0.3s, background 0.3s; }
+  .impact-stat-card:hover { transform: translateY(-6px); background: rgba(255,255,255,0.1); }
+  .impact-stat-card .big { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 3rem; color: var(--primary); line-height: 1; margin-bottom: 8px; }
+  .impact-stat-card .lbl { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.88rem; color: rgba(255,255,255,0.7); letter-spacing: 0.04em; }
+  .impact-stat-card .stat-icon { font-size: 1.8rem; margin-bottom: 14px; display: block; }
+
+  /* HOW IT WORKS */
+  #how { background: linear-gradient(135deg, #e8faf5 0%, #fef9ee 100%); }
+  .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 32px; max-width: 1000px; margin: 0 auto; position: relative; }
+  .steps-grid::before { content: ''; position: absolute; top: 48px; left: 25%; right: 25%; height: 2px; background: linear-gradient(90deg, var(--primary), var(--accent)); z-index: 0; }
+  .step-card { background: white; border-radius: 24px; padding: 36px 28px; text-align: center; box-shadow: 0 4px 24px rgba(0,0,0,0.06); transition: transform 0.3s, box-shadow 0.3s; position: relative; z-index: 1; }
+  .step-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px rgba(0,0,0,0.1); }
+  .step-number { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 8px 20px rgba(26,188,156,0.35); }
+  .step-card:nth-child(2) .step-number { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); box-shadow: 0 8px 20px rgba(243,156,18,0.35); }
+  .step-card h3 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--secondary); margin-bottom: 12px; }
+  .step-card p { font-size: 0.92rem; color: var(--text-body); line-height: 1.65; }
+  .step-emoji { font-size: 1.8rem; margin-bottom: 10px; display: block; }
+
+  /* BLOG */
+  #blog { background: var(--white); }
+  .blog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; max-width: 1100px; margin: 0 auto; }
+  .blog-card { background: var(--bg); border-radius: 20px; overflow: hidden; border: 1px solid transparent; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; text-decoration: none; color: inherit; display: flex; flex-direction: column; }
+  .blog-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 20px 50px rgba(26,188,156,0.12); }
+  .blog-thumb { height: 160px; display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; }
+  .blog-thumb.teal { background: linear-gradient(135deg, #e8faf5, #c8ede3); }
+  .blog-thumb.orange { background: linear-gradient(135deg, #fef9ee, #fde8bb); }
+  .blog-thumb.navy { background: linear-gradient(135deg, #eaf0f6, #d0dce8); }
+  .blog-tag { position: absolute; top: 14px; left: 14px; background: white; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.68rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 10px; border-radius: 20px; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .blog-body { padding: 24px; flex: 1; display: flex; flex-direction: column; }
+  .blog-meta { font-size: 0.78rem; color: var(--text-body); margin-bottom: 10px; }
+  .blog-body h3 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.05rem; color: var(--secondary); margin-bottom: 10px; line-height: 1.4; }
+  .blog-body p { font-size: 0.88rem; color: var(--text-body); line-height: 1.65; flex: 1; }
+  .blog-read-more { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.82rem; color: var(--primary); transition: gap 0.2s; }
+  .blog-card:hover .blog-read-more { gap: 10px; }
+
+  /* FAQ */
+  #faq { background: var(--bg); }
+  .faq-wrap { max-width: 760px; margin: 0 auto; }
+  .faq-item { background: white; border-radius: 16px; margin-bottom: 14px; border: 1px solid rgba(0,0,0,0.06); overflow: hidden; transition: box-shadow 0.2s; }
+  .faq-item:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  .faq-q { width: 100%; padding: 22px 24px; background: none; border: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1rem; color: var(--secondary); }
+  .faq-chevron { font-size: 1.1rem; color: var(--primary); transition: transform 0.3s; flex-shrink: 0; }
+  .faq-item.open .faq-chevron { transform: rotate(180deg); }
+  .faq-a { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s; font-size: 0.95rem; color: var(--text-body); line-height: 1.7; padding: 0 24px; }
+  .faq-item.open .faq-a { max-height: 300px; padding: 0 24px 22px; }
+
+  /* TEAM */
+  #team { background: white; }
+  .team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 28px; max-width: 900px; margin: 0 auto; }
+  .team-card { background: var(--bg); border-radius: 24px; padding: 36px 28px; text-align: center; border: 1px solid transparent; transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; }
+  .team-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 20px 50px rgba(26,188,156,0.12); }
+  .team-avatar { width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 20px; display: flex; align-items: center; justify-content: center; font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.6rem; color: white; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+  .team-avatar.teal { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); }
+  .team-avatar.orange { background: linear-gradient(135deg, var(--accent), var(--accent-dark)); }
+  .team-card h3 { font-family: 'Montserrat', sans-serif; font-weight: 800; font-size: 1.15rem; color: var(--secondary); margin-bottom: 6px; }
+  .team-role { font-family: 'Montserrat', sans-serif; font-weight: 600; font-size: 0.78rem; color: var(--primary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 14px; }
+  .team-card p { font-size: 0.9rem; color: var(--text-body); line-height: 1.65; }
+  .team-school { display: inline-block; margin-top: 16px; background: rgba(26,188,156,0.1); color: var(--primary-dark); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 0.72rem; padding: 5px 12px; border-radius: 20px; }
+
+  /* SIGNUP */
+  #signup { background: linear-gradient(135deg, var(--secondary) 0%, #1a252f 100%); color: white; text-align: center; position: relative; overflow: hidden; }
+  #signup::before { content: ''; position: absolute; top: -200px; left: 50%; transform: translateX(-50%); width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(circle, rgba(26,188,156,0.15) 0%, transparent 70%); pointer-events: none; }
+  .signup-inner { position: relative; z-index: 1; max-width: 600px; margin: 0 auto; }
+  #signup .section-label { color: var(--primary); }
+  #signup .section-title { color: white; margin: 0 auto 12px; }
+  #signup .section-sub { color: rgba(255,255,255,0.7); margin: 0 auto 40px; }
+  .email-form { display: flex; gap: 12px; max-width: 480px; margin: 0 auto; flex-wrap: wrap; justify-content: center; }
+  .email-form input { flex: 1; min-width: 220px; padding: 16px 22px; border-radius: 50px; border: 2px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.08); color: white; font-family: 'Roboto', sans-serif; font-size: 1rem; outline: none; transition: border-color 0.2s, background 0.2s; }
+  .email-form input::placeholder { color: rgba(255,255,255,0.45); }
+  .email-form input:focus { border-color: var(--primary); background: rgba(255,255,255,0.12); }
+  .email-form button { background: linear-gradient(135deg, var(--accent), #e67e22); color: white; font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1rem; padding: 16px 32px; border-radius: 50px; border: none; cursor: pointer; box-shadow: 0 8px 20px rgba(243,156,18,0.4); transition: transform 0.2s, box-shadow 0.2s; white-space: nowrap; }
+  .email-form button:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(243,156,18,0.5); }
+  .success-msg { display: none; color: var(--primary); font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 1rem; margin-top: 20px; }
+  .trust-row { display: flex; justify-content: center; gap: 28px; margin-top: 40px; flex-wrap: wrap; }
+  .trust-item { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 500; }
+  .trust-item span { color: var(--primary); font-size: 1rem; }
+
+  /* FOOTER */
+  footer { background: #1a252f; color: rgba(255,255,255,0.55); padding: 48px 6%; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-top { max-width: 1200px; margin: 0 auto 28px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+  .footer-bottom { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; padding-top: 24px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .footer-brand { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 1.3rem; color: white; text-decoration: none; display: flex; align-items: center; gap: 8px; }
+  .footer-brand .logo-icon { width: 32px; height: 32px; background: var(--primary); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.95rem; }
+  .footer-brand span { color: var(--primary); }
+  .footer-copy { font-size: 0.85rem; color: rgba(255,255,255,0.4); }
+  .footer-credit { font-size: 0.83rem; color: rgba(255,255,255,0.45); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .footer-credit .heart { color: #e74c3c; display: inline-block; animation: heartbeat 1.2s ease-in-out infinite; }
+  @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.35); } }
+  .footer-credit a { color: var(--primary); font-family: 'Montserrat', sans-serif; font-weight: 700; text-decoration: none; padding: 2px 8px; border-radius: 6px; transition: background 0.2s, color 0.2s; }
+  .footer-credit a:hover { background: var(--primary); color: white; }
+  .social-links { display: flex; gap: 14px; }
+  .social-link { width: 40px; height: 40px; border-radius: 10px; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 1rem; transition: background 0.2s, color 0.2s, transform 0.2s; border: 1px solid rgba(255,255,255,0.08); }
+  .social-link:hover { background: var(--primary); color: white; transform: translateY(-3px); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+    .hero-text p { max-width: 100%; }
+    .hero-actions { justify-content: center; }
+    .hero-stats { justify-content: center; }
+    .hero-visual { order: -1; }
+    .steps-grid::before { display: none; }
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+    .float-badge, .float-badge-bottom { display: none; }
+  }
+  @media (max-width: 600px) {
+    section { padding: 72px 5%; }
+    #hero { padding: 110px 5% 60px; }
+    .features-grid, .blog-grid, .team-grid, .stats-grid { grid-template-columns: 1fr; }
+    .footer-top, .footer-bottom { flex-direction: column; align-items: center; text-align: center; }
+    .social-links { justify-content: center; }
+    .footer-credit { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="logo-icon">⚡</div>
+    Hour<span>Hero</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#blog">Blog</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#team">Team</a></li>
+    <li><a href="#signup" class="nav-cta">Get Early Access</a></li>
+  </ul>
+  <div class="hamburger"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid">
+    <div class="hero-text">
+      <div class="hero-badge"><div class="dot"></div> Now Accepting Early Sign-Ups</div>
+      <h1>Your Student<br><span class="highlight">Volunteer</span><br>Companion.</h1>
+      <p>Track hours, discover gigs, earn badges, and generate certificates — all in one beautiful place. Built for students who make a difference.</p>
+      <div class="hero-actions">
+        <a href="#signup" class="btn-primary">🔔 Notify Me</a>
+        <a href="#features" class="btn-secondary">Explore Features →</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><strong>100%</strong><span>Free for students</span></div>
+        <div class="stat"><strong>5+</strong><span>Core features</span></div>
+        <div class="stat"><strong>1-click</strong><span>PDF certificates</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="phone-mockup">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="app-header">
+            <div class="app-header-title">👋 Hey, Alex!</div>
+            <div class="app-avatar">🎓</div>
+          </div>
+          <div class="hours-card">
+            <div class="label">TOTAL HOURS LOGGED</div>
+            <div class="big-number">47.5</div>
+            <div class="sub">+3.5 hrs this week · Goal: 70 hrs</div>
+            <div class="progress-bar-wrap"><div class="progress-bar-fill"></div></div>
+          </div>
+          <div class="mini-cards">
+            <div class="mini-card"><div class="icon">🏅</div><div class="val">8</div><div class="lbl">Badges Earned</div></div>
+            <div class="mini-card"><div class="icon">📄</div><div class="val">3</div><div class="lbl">Certificates</div></div>
+          </div>
+          <div class="app-gig">
+            <div class="gig-icon">🌳</div>
+            <div class="gig-info">
+              <div class="gig-title">Park Clean-Up Drive</div>
+              <div class="gig-sub">Sat · 9 AM · 2 hrs</div>
+            </div>
+            <div class="gig-badge">NEW</div>
+          </div>
+        </div>
+        <div class="float-badge">🏆 New Badge!<br><small style="font-weight:400;font-size:0.7rem;">Community Star</small></div>
+        <div class="float-badge-bottom">📄 Certificate<br><small style="font-weight:400;font-size:0.7rem;opacity:0.85;">Ready to Print!</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-header reveal">
+    <div class="section-label">What We Offer</div>
+    <div class="section-title">Everything You Need to<br>Volunteer Smarter</div>
+    <p class="section-sub">HourHero brings all your volunteering tools together so you can focus on what matters — giving back.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap">⏱️</div>
+      <h3>Track Hours</h3>
+      <p>Keep an accurate, organized log of every volunteer hour. Add entries in seconds and watch your impact grow.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap">🗺️</div>
+      <h3>Discover Gigs</h3>
+      <p>Browse curated local volunteer opportunities matched to your interests, schedule, and location.</p>
+    </div>
+    <div class="feature-card reveal">
+      <div class="feature-icon-wrap">📜</div>
+      <h3>Printable Certificates</h3>
+      <p>Generate verified, school-ready PDF certificates — perfect for college apps, clubs, and awards.</p>
+    </div>
+    <div class="feature-card coming-soon reveal">
+      <div class="feature-icon-wrap">📱</div>
+      <h3>QR Event Check-In</h3>
+      <p>Scan a QR code at any event to instantly log your hours — no paperwork, no hassle.</p>
+      <span class="coming-tag">✨ Coming Soon</span>
+    </div>
+    <div class="feature-card coming-soon reveal">
+      <div class="feature-icon-wrap">🏆</div>
+      <h3>Gamification</h3>
+      <p>Earn badges, climb leaderboards, and compete with friends as you build your volunteer legacy.</p>
+      <span class="coming-tag">✨ Coming Soon</span>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT STATS -->
+<section id="impact">
+  <div class="section-header reveal" style="text-align:center;">
+    <div class="section-label">Our Impact So Far</div>
+    <div class="section-title" style="margin:0 auto 12px;">Growing Every Day<br>with Amazing Volunteers</div>
+    <p class="section-sub" style="margin:0 auto;">Real numbers from our beta program — and we're just getting started.</p>
+  </div>
+  <div class="stats-grid">
+    <div class="impact-stat-card reveal">
+      <span class="stat-icon">🎓</span>
+      <div class="big"><span class="count-up" data-target="200">0</span>+</div>
+      <div class="lbl">Students</div>
+    </div>
+    <div class="impact-stat-card reveal">
+      <span class="stat-icon">⏱️</span>
+      <div class="big"><span class="count-up" data-target="400">0</span>+</div>
+      <div class="lbl">Hours Logged</div>
+    </div>
+    <div class="impact-stat-card reveal">
+      <span class="stat-icon">🏫</span>
+      <div class="big"><span class="count-up" data-target="10">0</span>+</div>
+      <div class="lbl">Organizations</div>
+    </div>
+    <div class="impact-stat-card reveal">
+      <span class="stat-icon">📄</span>
+      <div class="big"><span class="count-up" data-target="80">0</span>+</div>
+      <div class="lbl">Certificates Issued</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-header reveal" style="text-align:center;">
+    <div class="section-label">How It Works</div>
+    <div class="section-title" style="margin:0 auto 16px;">Three Simple Steps<br>to Recognition</div>
+    <p class="section-sub" style="margin:0 auto;">Getting started with HourHero takes less than two minutes.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card reveal">
+      <div class="step-number">1</div>
+      <span class="step-emoji">🚀</span>
+      <h3>Sign Up</h3>
+      <p>Quick and easy login with your Google account or email. No credit card, no catch — completely free.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-number">2</div>
+      <span class="step-emoji">📝</span>
+      <h3>Log Hours</h3>
+      <p>Add volunteer hours manually in seconds, or scan a QR code at events to automatically capture your time.</p>
+    </div>
+    <div class="step-card reveal">
+      <div class="step-number">3</div>
+      <span class="step-emoji">🎓</span>
+      <h3>Earn Recognition</h3>
+      <p>Download verified PDF certificates, unlock badges, and track progress — ready to share with schools and clubs.</p>
+    </div>
+  </div>
+</section>
+
+<!-- BLOG -->
+<section id="blog">
+  <div class="section-header reveal">
+    <div class="section-label">Learn More</div>
+    <div class="section-title">From the HourHero Blog</div>
+    <p class="section-sub">Tips, guides, and insights to help students and organizations get the most out of volunteering.</p>
+  </div>
+  <div class="blog-grid">
+    <a href="#" class="blog-card reveal">
+      <div class="blog-thumb teal">
+        <div class="blog-tag">Guide</div>
+        📚
+      </div>
+      <div class="blog-body">
+        <div class="blog-meta">May 2026 · 5 min read</div>
+        <h3>Why Schools Need Better Volunteer Tracking in 2026</h3>
+        <p>Manual spreadsheets and paper logs are holding students back. Here's how digital tracking changes the game for schools and students alike.</p>
+        <div class="blog-read-more">Read article →</div>
+      </div>
+    </a>
+    <a href="#" class="blog-card reveal">
+      <div class="blog-thumb orange">
+        <div class="blog-tag">Tips</div>
+        🏅
+      </div>
+      <div class="blog-body">
+        <div class="blog-meta">April 2026 · 4 min read</div>
+        <h3>How to Build a Stand-Out Volunteer Portfolio for College Apps</h3>
+        <p>Colleges love documented, verified service hours. We break down exactly how to showcase your impact when it matters most.</p>
+        <div class="blog-read-more">Read article →</div>
+      </div>
+    </a>
+    <a href="#" class="blog-card reveal">
+      <div class="blog-thumb navy">
+        <div class="blog-tag">Deep Dive</div>
+        🔐
+      </div>
+      <div class="blog-body">
+        <div class="blog-meta">March 2026 · 6 min read</div>
+        <h3>Digital Accountability Tools for Student Organizations</h3>
+        <p>From QR check-ins to automated approvals, explore the tech making volunteer programs more transparent and efficient.</p>
+        <div class="blog-read-more">Read article →</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="section-header reveal" style="text-align:center;">
+    <div class="section-label">Got Questions?</div>
+    <div class="section-title" style="margin:0 auto 12px;">We've Got Answers</div>
+    <p class="section-sub" style="margin:0 auto;">Everything you need to know about getting started with HourHero.</p>
+  </div>
+  <div class="faq-wrap">
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">How do students join and start logging hours? <span class="faq-chevron">▾</span></button>
+      <div class="faq-a">Sign up with your Google account or email in seconds. Once inside, start logging hours immediately — just add the activity name, date, organization, and duration. No paperwork, no waiting.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">Is HourHero free to use? <span class="faq-chevron">▾</span></button>
+      <div class="faq-a">Yes! HourHero is completely free for students. We believe every student deserves access to tools that help them document and celebrate their service — no subscriptions, no paywalls, ever.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">How are volunteer hours verified? <span class="faq-chevron">▾</span></button>
+      <div class="faq-a">Students submit hours with optional photo verification. Organization advisors or teachers review and approve submissions through our verification dashboard — keeping everything honest and accountable.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">Can I generate a certificate for my hours? <span class="faq-chevron">▾</span></button>
+      <div class="faq-a">Absolutely. Once your hours are verified, generate a polished, printable PDF certificate with one click. It includes your name, total hours, activities, and a verification stamp — perfect for college applications and award nominations.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">How does HourHero protect student data? <span class="faq-chevron">▾</span></button>
+      <div class="faq-a">We take privacy seriously. Student data is encrypted, never sold to third parties, and only visible to the student and their assigned organization advisor. We comply with FERPA guidelines and best-practice data security standards.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">When will HourHero fully launch? <span class="faq-chevron">▾</span></button>
+      <div class="faq-a">We're actively beta testing with real schools and nonprofits right now. Sign up for early access and you'll be among the first notified when we open the doors — with priority access and zero cost.</div>
+    </div>
+  </div>
+</section>
+
+<!-- MEET THE TEAM -->
+<section id="team">
+  <div class="section-header reveal" style="text-align:center;">
+    <div class="section-label">Behind HourHero</div>
+    <div class="section-title" style="margin:0 auto 12px;">Meet Our<br>Passionate Team</div>
+    <p class="section-sub" style="margin:0 auto;">Student builders creating real solutions for real problems in their own communities.</p>
+  </div>
+  <div class="team-grid">
+    <div class="team-card reveal">
+      <div class="team-avatar teal">AJ</div>
+      <h3>Arnav Jain</h3>
+      <div class="team-role">Founder & Lead Developer</div>
+      <p>Passionate about building tools that empower students to document their impact and open doors through service. Believes every hour of volunteering deserves recognition.</p>
+      <span class="team-school">🌐 arnavjain.pages.dev</span>
+    </div>
+    <div class="team-card reveal">
+      <div class="team-avatar orange">YT</div>
+      <h3>Join the Team</h3>
+      <div class="team-role">We're Growing!</div>
+      <p>HourHero is expanding! We're looking for passionate students, advisors, and partners to help shape the future of volunteer management.</p>
+      <span class="team-school">✉️ Get Involved</span>
+    </div>
+  </div>
+</section>
+
+<!-- SIGNUP -->
+<section id="signup">
+  <div class="signup-inner">
+    <div class="section-label reveal">Early Access</div>
+    <div class="section-title reveal">Be the First to Try<br>HourHero!</div>
+    <p class="section-sub reveal">Join hundreds of students waiting to make their volunteer hours count. We'll notify you the moment we launch.</p>
+    <div class="email-form reveal">
+      <input type="email" id="emailInput" placeholder="Enter your email address..." />
+      <button onclick="handleSignup()">🔔 Notify Me</button>
+    </div>
+    <div class="success-msg" id="successMsg">🎉 You're on the list! We'll be in touch soon.</div>
+    <div class="trust-row reveal">
+      <div class="trust-item"><span>✓</span> No spam, ever</div>
+      <div class="trust-item"><span>✓</span> Free for students</div>
+      <div class="trust-item"><span>✓</span> Cancel anytime</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <a class="footer-brand" href="#">
+      <div class="logo-icon">⚡</div>
+      Hour<span>Hero</span>
+    </a>
+    <div class="social-links">
+      <a class="social-link" href="mailto:hello@hourhero.app" title="Email">✉️</a>
+      <a class="social-link" href="#" title="Twitter/X">𝕏</a>
+      <a class="social-link" href="#" title="Instagram">📸</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 HourHero — All rights reserved</div>
+    <div class="footer-credit">
+      Made with <span class="heart">❤️</span> by
+      <a href="https://arnavjain.pages.dev" target="_blank" rel="noopener noreferrer">Arnav Jain</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Animated counters
+  function animateCount(el) {
+    const target = +el.dataset.target;
+    const duration = 1600;
+    const steps = 60;
+    const increment = target / steps;
+    let current = 0;
+    const timer = setInterval(() => {
+      current = Math.min(current + increment, target);
+      el.textContent = Math.floor(current);
+      if (current >= target) clearInterval(timer);
+    }, duration / steps);
+  }
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.querySelectorAll('.count-up').forEach(animateCount);
+        counterObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.impact-stat-card').forEach(el => counterObserver.observe(el));
+
+  // FAQ accordion
+  function toggleFaq(btn) {
+    const item = btn.closest('.faq-item');
+    const isOpen = item.classList.contains('open');
+    document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+    if (!isOpen) item.classList.add('open');
+  }
+
+  // Email signup
+  function handleSignup() {
+    const input = document.getElementById('emailInput');
+    const msg = document.getElementById('successMsg');
+    if (!input.value || !input.value.includes('@')) {
+      input.style.borderColor = '#e74c3c';
+      input.placeholder = 'Please enter a valid email...';
+      setTimeout(() => { input.style.borderColor = ''; input.placeholder = 'Enter your email address...'; }, 2500);
+      return;
+    }
+    input.parentElement.style.display = 'none';
+    msg.style.display = 'block';
+  }
+
+  // Nav shadow on scroll
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.boxShadow =
+      window.scrollY > 20 ? '0 4px 30px rgba(0,0,0,0.1)' : '0 2px 20px rgba(0,0,0,0.06)';
+  });
+</script>
+</body>
+</html>
